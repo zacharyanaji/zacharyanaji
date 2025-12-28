@@ -1,7 +1,7 @@
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mic, StopCircle, Loader2 } from "lucide-react";
+import { Mic, StopCircle, Loader2, XCircle } from "lucide-react";
 import useSpeechRecognition from "@/hooks/use-speech-recognition";
 import { cn } from "@/lib/utils";
 import ResponseChips from "@/components/ResponseChips";
@@ -12,6 +12,61 @@ interface GeneratedResponses {
   phrasings: string[];
   approaches: string[];
 }
+
+// Function to generate dynamic mock responses based on transcript
+const generateDynamicMockResponses = (transcript: string): GeneratedResponses => {
+  const lowerTranscript = transcript.toLowerCase();
+
+  if (lowerTranscript.includes("apologize") || lowerTranscript.includes("sorry") || lowerTranscript.includes("missed meeting")) {
+    return {
+      phrasings: [
+        "I sincerely apologize for my absence from yesterday's meeting. I understand the inconvenience this may have caused.",
+        "Please accept my apologies for not attending the meeting yesterday. I regret any disruption to the agenda.",
+        "I want to express my sincere regret for missing yesterday's scheduled meeting.",
+      ],
+      approaches: [
+        "I apologize for my inability to attend yesterday's meeting. Due to unforeseen circumstances, I was unable to be present. I would appreciate the opportunity to review the meeting notes and discuss any action items at your earliest convenience.",
+        "Apologies for missing yesterday's meeting. Please let me know what I missed.",
+      ],
+    };
+  } else if (lowerTranscript.includes("running late") || lowerTranscript.includes("be late")) {
+    return {
+      phrasings: [
+        "Hey! Running about 10 minutes behind schedule. See you soon!",
+        "Just a heads up - I'm going to be 10 minutes late. Sorry about that!",
+        "Quick update: I'll be there in 10 minutes. Thanks for waiting!",
+      ],
+      approaches: [
+        "I'm so sorry, but I'm running 10 minutes late! Traffic is crazy. Thanks for your patience!",
+        "Gonna be 10 mins late, be there soon!",
+      ],
+    };
+  } else if (lowerTranscript.includes("coffee") || lowerTranscript.includes("cafe") || lowerTranscript.includes("new spot")) {
+    return {
+      phrasings: [
+        "Discovered an amazing new cafe today! The coffee here is absolutely incredible ☕",
+        "Found my new favorite coffee spot! This place is a hidden gem ✨",
+        "Having the best coffee experience at this fantastic new cafe!",
+      ],
+      approaches: [
+        "OMG! Just found this incredible new cafe and I'm obsessed! The coffee is next-level amazing! Already planning my next visit ☕❤️",
+        "Nice new cafe. Good coffee.",
+      ],
+    };
+  } else {
+    return {
+      phrasings: [
+        "Here's a general phrasing for your request.",
+        "Another way to put it, keeping it concise.",
+        "A slightly different take on your message.",
+      ],
+      approaches: [
+        "A more detailed approach to your intent.",
+        "A brief and direct way to convey your message.",
+      ],
+    };
+  }
+};
 
 const Index = () => {
   const { isListening, transcript, error, startListening, stopListening, resetTranscript } = useSpeechRecognition();
@@ -34,19 +89,9 @@ const Index = () => {
     setIsLoadingResponses(true);
     setGeneratedResponses(null); // Clear previous responses
 
-    // Simulate AI processing
+    // Simulate AI processing with dynamic mock responses
     setTimeout(() => {
-      const mockResponses: GeneratedResponses = {
-        phrasings: [
-          "I sincerely apologize for my absence from yesterday's meeting. I understand the inconvenience this may have caused.",
-          "Please accept my apologies for not attending the meeting yesterday. I regret any disruption to the agenda.",
-          "I want to express my sincere regret for missing yesterday's scheduled meeting.",
-        ],
-        approaches: [
-          "I apologize for my inability to attend yesterday's meeting. Due to unforeseen circumstances, I was unable to be present. I would appreciate the opportunity to review the meeting notes and discuss any action items at your earliest convenience.",
-          "Apologies for missing yesterday's meeting. Please let me know what I missed.",
-        ],
-      };
+      const mockResponses = generateDynamicMockResponses(transcript);
       setGeneratedResponses(mockResponses);
       setIsLoadingResponses(false);
     }, 2000); // Simulate a 2-second AI processing time
@@ -65,11 +110,31 @@ const Index = () => {
     }
   };
 
+  const handleClearAll = () => {
+    stopListening(); // Ensure listening is stopped
+    resetTranscript();
+    setGeneratedResponses(null);
+    setIsLoadingResponses(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
       <Card className="w-full max-w-md mx-auto shadow-lg rounded-xl">
         <CardHeader className="flex flex-row items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-          <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-100">AI Keyboard</CardTitle>
+          <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+            AI Keyboard {/* Note: "Messaging App" is a placeholder. Detecting the actual active application requires OS-level integration beyond a web app. */}
+          </CardTitle>
+          {(transcript || generatedResponses) && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleClearAll}
+              aria-label="Clear all"
+              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            >
+              <XCircle className="h-5 w-5" />
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="p-6 space-y-6">
           {/* Voice Transcription Display Area */}
